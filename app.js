@@ -212,20 +212,30 @@ $("entry").addEventListener("submit", (ev) => {
   addText(v);
 });
 
-// iPhone/iPad web apps can't reliably use the page's own speech recognition
-// (it silently fails, especially from the Home Screen). The keyboard's own
-// dictation key always works, so on iOS the mic opens the keyboard instead.
-const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const SR = !IOS && (window.SpeechRecognition || window.webkitSpeechRecognition);
+// In-app voice input via the browser's speech recognition. If iOS blocks it,
+// say exactly why (with the error code) instead of failing silently.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_HELP = {
+  "not-allowed": "Microphone blocked. In Settings → Apps → Safari → Microphone, choose Ask or Allow, then try again.",
+  "service-not-allowed": "iPhone blocked voice for this Home Screen app. Make sure Settings → General → Keyboard → Enable Dictation is on, or open the app in Safari.",
+  "audio-capture": "No microphone found. Check that another app isn't using it.",
+  "network": "Voice needs an internet connection. Check your signal and try again.",
+  "no-speech": "Didn't hear anything. Tap the mic and start talking.",
+};
 let rec = null;
 $("mic").onclick = () => {
   if (rec) { rec.stop(); return; }
   if (!SR) {
-    $("text").focus(); // must run inside the tap so iOS opens the keyboard
-    toast("Now tap the 🎤 on your keyboard, speak, then tap Done.", 8000);
+    $("text").focus();
+    toast("This browser has no voice input. Use the 🎤 on your keyboard instead.", 8000);
     return;
   }
-  rec = new SR();
+  const r = (rec = new SR());
+  let started = false;
+  rec.onaudiostart = () => { started = true; toast("Listening… say what you ate or did.", 8000); };
+  setTimeout(() => {
+    if (rec === r && !started) { try { r.abort(); } catch {} toast("The mic didn't start. iPhone may be blocking voice for web apps. Try again, or open the app in Safari.", 9000); }
+  }, 4000);
   rec.lang = navigator.language || "en-US";
   rec.interimResults = true;
   rec.continuous = false;
@@ -239,8 +249,8 @@ $("mic").onclick = () => {
     $("text").value = (finalText + interim).trim();
   };
   rec.onerror = (ev) => {
-    toast(ev.error === "no-speech" ? "Didn't hear anything. Tap the mic to try again." :
-      "Voice isn't available here. Tap the text box and use your keyboard's 🎤 instead.", 6000);
+    started = true; // an error explains itself; don't also show the timeout message
+    if (ev.error !== "aborted") toast(MIC_HELP[ev.error] || `Voice error: ${ev.error}. Try again.`, 10000);
   };
   rec.onend = () => {
     $("mic").classList.remove("listening");
@@ -249,8 +259,8 @@ $("mic").onclick = () => {
     if (v) { $("text").value = ""; addText(v); }
   };
   $("mic").classList.add("listening");
-  toast("Listening… say what you ate or did.", 8000);
-  try { rec.start(); } catch { rec = null; $("mic").classList.remove("listening"); $("text").focus(); }
+  toast("Starting mic…", 4000);
+  try { rec.start(); } catch (e) { rec = null; $("mic").classList.remove("listening"); toast(`The mic couldn't start (${e.name}). Try again.`, 8000); }
 };
 
 // ---------- launch from an iOS Shortcut: ?add=<text> ----------
