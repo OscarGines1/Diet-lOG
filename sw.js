@@ -1,5 +1,5 @@
 // Offline cache. Network-first so updates show up; falls back to cache when offline.
-const CACHE = "bitelog-v1";
+const CACHE = "bitelog-v2";
 const FILES = ["./", "index.html", "style.css", "app.js", "parse.js", "data.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });

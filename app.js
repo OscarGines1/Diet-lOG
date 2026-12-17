@@ -212,13 +212,17 @@ $("entry").addEventListener("submit", (ev) => {
   addText(v);
 });
 
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// iPhone/iPad web apps can't reliably use the page's own speech recognition
+// (it silently fails, especially from the Home Screen). The keyboard's own
+// dictation key always works, so on iOS the mic opens the keyboard instead.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const SR = !IOS && (window.SpeechRecognition || window.webkitSpeechRecognition);
 let rec = null;
 $("mic").onclick = () => {
   if (rec) { rec.stop(); return; }
   if (!SR) {
-    $("text").focus();
-    toast("Tap the 🎤 on your keyboard to dictate.", 5000);
+    $("text").focus(); // must run inside the tap so iOS opens the keyboard
+    toast("Now tap the 🎤 on your keyboard, speak, then tap Done.", 8000);
     return;
   }
   rec = new SR();
@@ -235,10 +239,8 @@ $("mic").onclick = () => {
     $("text").value = (finalText + interim).trim();
   };
   rec.onerror = (ev) => {
-    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-      $("text").focus();
-      toast("Voice not available here — tap the 🎤 on your keyboard instead.", 5000);
-    }
+    toast(ev.error === "no-speech" ? "Didn't hear anything. Tap the mic to try again." :
+      "Voice isn't available here. Tap the text box and use your keyboard's 🎤 instead.", 6000);
   };
   rec.onend = () => {
     $("mic").classList.remove("listening");
