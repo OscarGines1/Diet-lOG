@@ -12,7 +12,7 @@ A minimal web app you add to your iPhone home screen. Tap the mic or type what y
 
 ## Put it on your iPhone
 
-1. Turn on GitHub Pages: repo **Settings → Pages**, deploy from your branch (root folder), then open `https://oscargines1.github.io/diet-log/`.
+1. Turn on GitHub Pages: repo **Settings → Pages**, deploy from your branch (root folder), then open `https://oscargines1.github.io/Diet-lOG/`.
 2. Open that URL in **Safari**, tap **Share → Add to Home Screen**. It opens full screen like an app and works offline.
 
 ## One-tap voice logging from a real widget (Shortcuts)
@@ -21,14 +21,14 @@ iOS doesn't let web apps become home-screen widgets, but a Shortcut can:
 
 1. Open **Shortcuts** and tap **+**.
 2. Add **Dictate Text**.
-3. Add **URL** and set it to `https://oscargines1.github.io/diet-log/?add=` followed by the *Dictated Text* variable.
+3. Add **URL** and set it to `https://oscargines1.github.io/Diet-lOG/?add=` followed by the *Dictated Text* variable.
 4. Add **Open URLs**.
 5. Name it "Log food" and pick an icon.
 6. Long-press the home screen, tap **+**, choose **Shortcuts** and add the widget. You can also assign the shortcut to the **Action Button** or a **Lock Screen** widget.
 
 Tap it, say "a turkey sandwich and an apple", and Bite Log opens with the food already logged and your remaining calories shown.
 
-For typing instead, point a shortcut or bookmark at `https://oscargines1.github.io/diet-log/?type`. It opens with the text box focused.
+For typing instead, point a shortcut or bookmark at `https://oscargines1.github.io/Diet-lOG/?type`. It opens with the text box focused.
 
 ## Notes
 
